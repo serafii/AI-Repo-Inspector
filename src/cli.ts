@@ -27,6 +27,10 @@ function parseArgs(argv: string[]): Args {
   return args;
 }
 
+function outputPath(format: Args["format"]): string {
+  return format === "json" ? "review-report.json" : "review-report.md";
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.command !== "review" || !args.repositoryPath) {
@@ -37,14 +41,25 @@ async function main() {
     return;
   }
 
+  if (
+    args.format !== undefined &&
+    args.format !== "markdown" &&
+    args.format !== "json"
+  ) {
+    console.error("--format must be either markdown or json.");
+    process.exitCode = 1;
+    return;
+  }
+
   const report = await reviewRepository({
     repositoryPath: args.repositoryPath,
     baseRef: args.baseRef,
     validationCommands: args.validations,
     format: args.format,
   });
-  writeFileSync("review-report.md", report, "utf8");
-  console.log("Review report written to review-report.md");
+  const filePath = outputPath(args.format);
+  writeFileSync(filePath, report, "utf8");
+  console.log(`Review report written to ${filePath}`);
 }
 
 main().catch((error) => {

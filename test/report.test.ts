@@ -1,16 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { markdownReport } from "../src/report.js";
+import { jsonReport, markdownReport } from "../src/report.js";
 
 describe("markdownReport", () => {
   it("lists changed files and validation output", () => {
     const report = markdownReport({
       repositoryPath: "/work/sample",
       changedFiles: [{ path: "src/index.ts", status: "modified" }],
-      validationResults: [{ command: "npm test", status: "passed", output: "ok" }],
+      validationResults: [
+        { command: "npm test", status: "passed", output: "ok" },
+      ],
     });
 
     expect(report).toContain("src/index.ts (modified)");
     expect(report).toContain("npm test");
     expect(report).toContain("ok");
+  });
+});
+
+describe("jsonReport", () => {
+  it("serializes the report data", () => {
+    const report = jsonReport({
+      repositoryPath: "/work/sample",
+      changedFiles: [{ path: "src/index.ts", status: "modified" }],
+      validationResults: [
+        { command: "npm test", status: "passed", output: "ok" },
+      ],
+    });
+
+    expect(JSON.parse(report)).toEqual({
+      repositoryPath: "/work/sample",
+      changedFiles: [{ path: "src/index.ts", status: "modified" }],
+      validationResults: [
+        { command: "npm test", status: "passed", output: "ok" },
+      ],
+    });
   });
 });

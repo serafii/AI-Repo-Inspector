@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { reviewRepository } from "./core.js";
-import type { InputArgs } from "./types.js";
+import { InputArgs } from "./types.js";
 
 const server = new McpServer({
   name: "repository-inspector",
@@ -16,11 +16,13 @@ server.tool(
   {
     repo_path: z.string().describe("Repository path to inspect."),
     baseRef: z.string().optional(),
+    format: z.enum(["markdown", "json"]).optional(),
   },
   async (input: InputArgs) => {
     const report = await reviewRepository({
       repositoryPath: input.repo_path,
       baseRef: input.baseRef,
+      format: input.format,
     });
     return { content: [{ type: "text", text: report }] };
   },
