@@ -15,7 +15,7 @@ function parseArgs(argv: string[]): Args {
   for (let index = 1; index < argv.length; index++) {
     const token = argv[index];
     if (token === "--repo") {
-      args.repositoryPath = argv[++index]?.split(" ")[0];
+      args.repositoryPath = argv[++index];
     } else if (token === "--base-ref") {
       args.baseRef = argv[++index];
     } else if (token === "--format") {
@@ -27,10 +27,26 @@ function parseArgs(argv: string[]): Args {
   return args;
 }
 
+function outputPath(format: Args["format"]): string {
+  return format === "json" ? "review-report.json" : "review-report.md";
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.command !== "review" || !args.repositoryPath) {
-    console.error("Usage: inspector review --repo <path> [--base-ref <ref>] [--validate <command>]");
+    console.error(
+      "Usage: inspector review --repo <path> [--base-ref <ref>] [--validate <command>]",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (
+    args.format !== undefined &&
+    args.format !== "markdown" &&
+    args.format !== "json"
+  ) {
+    console.error("--format must be either markdown or json.");
     process.exitCode = 1;
     return;
   }
@@ -41,8 +57,9 @@ async function main() {
     validationCommands: args.validations,
     format: args.format,
   });
-  writeFileSync("review-report.md", report, "utf8");
-  console.log("Review report written to review-report.md");
+  const filePath = outputPath(args.format);
+  writeFileSync(filePath, report, "utf8");
+  console.log(`Review report written to ${filePath}`);
 }
 
 main().catch((error) => {
