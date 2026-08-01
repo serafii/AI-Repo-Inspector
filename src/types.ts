@@ -19,6 +19,5 @@ export type ReviewRequest = {
 export type InputArgs = {
   repo_path: string;
   baseRef?: string;
-  validationCommands?: string[];
   format?: "markdown" | "json";
 };

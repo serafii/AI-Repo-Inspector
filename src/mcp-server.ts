@@ -16,13 +16,11 @@ server.tool(
   {
     repo_path: z.string().describe("Repository path to inspect."),
     baseRef: z.string().optional(),
-    validationCommands: z.array(z.string()).optional(),
   },
   async (input: InputArgs) => {
     const report = await reviewRepository({
       repositoryPath: input.repo_path,
       baseRef: input.baseRef,
-      validationCommands: input.validationCommands,
     });
     return { content: [{ type: "text", text: report }] };
   },
